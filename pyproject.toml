@@ -1,0 +1,25 @@
+[project]
+name = "excel-agent"
+version = "1.0.0"
+description = "表格读写与分析 Agent"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    # Web 框架与 ASGI 服务器
+    "fastapi>=0.168,<1.0",
+    "uvicorn[standard]>=0.58,<1.0",
+
+    # 配置与校验
+    "pydantic>=2.14,<3.0",
+    "pydantic-settings>=2.16,<3.0",
+    "python-dotenv>=1.0",
+
+    # 表格解析与计算
+    "pandas>=3.1,<4.0",
+    "openpyxl>=3.1.5,<4.0",       # .xlsx 读写；.xls 需另装 xlrd
+    "duckdb>=2.0,<3.0",
+
+    # HTTP 客户端（LLM 调用 / 外部探测）
+    "httpx>=0.28",
+]
