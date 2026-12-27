@@ -23,15 +23,19 @@ class ToolRegistry:
             logger.warning("tool %s already registered, overwriting", tool.name)
         self._tools[tool.name] = tool
 
-    def register_defaults(self, config: AppConfig) -> None:
-        """注册内置工具。后续在这里 import 并实例化各工具。
+    def register_defaults(
+        self,
+        *,
+        config: AppConfig,
+        table_service: Any,
+        query_service: Any,
+    ) -> None:
+        """注册内置工具。依赖通过参数注入，registry 不自己构造服务。"""
+        from table_agent.tools.schema_tool import SchemaTool
+        from table_agent.tools.sql_tool import SQLTool
 
-        当前为占位实现，等 tools/ 下具体工具实现后替换。
-        """
-        # from table_agent.tools.schema_tool import SchemaTool
-        # from table_agent.tools.sql_tool import SQLTool
-        # self.register(SchemaTool())
-        # self.register(SQLTool(config=config))
+        self.register(SchemaTool(table_service))
+        self.register(SQLTool(query_service))
         logger.info("register_defaults: %d tools available", len(self._tools))
 
     # ------------------------------------------------------------------

@@ -24,10 +24,22 @@ class SessionNotFoundError(TableAgentError):
     def __init__(self, session_id: str) -> None:
         super().__init__(f"session not found: {session_id}")
 
+class ToolExecutionError(TableAgentError):
+    code = "tool_execution_error"
+    http_status = 500
+
 class TableLoadError(TableAgentError):
     code = "table_load_error"
     http_status = 400
 
-class ToolExecutionError(TableAgentError):
-    code = "tool_execution_error"
-    http_status = 500
+class TableNotFoundError(TableAgentError):
+    code = "table_not_found"
+    http_status = 404
+
+class TableUploadTooLargeError(TableAgentError):
+    code = "table_file_too_large"
+    http_status = 413
+
+class TableUnsupportedTypeError(TableAgentError):
+    code = "table_unsupported_extension"
+    http_status = 415

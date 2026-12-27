@@ -4,7 +4,7 @@ import os
 from fastapi import FastAPI
 
 from table_agent.api.deps import init_context, shutdown_context
-from table_agent.api.routes import chat, sessions
+from table_agent.api.routes import chat, sessions, tables
 from table_agent.core.logging import get_logger, setup_logging
 
 logger = get_logger(__name__)
@@ -31,6 +31,7 @@ app = FastAPI(
 
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(sessions.router, prefix="/api/v1")
+app.include_router(tables.router, prefix="/api/v1")
 
 # --- 系统探针 ---
 @app.get("/health", tags=["system"], summary="存活探针")
