@@ -1,0 +1,29 @@
+environment: dev
+
+llm:
+  provider: openai
+  model: "deepseek-flash"
+  base_url: https://api.deepseek.com
+  temperature: 0.0
+  max_tokens: 4096
+  timeout_seconds: 60
+  max_retries: 2
+
+session:
+  backend: memory
+  redis_url: null
+  sqlite_path: ./data/sessions.db
+  ttl_seconds: 3600
+
+tables:
+  storage_dir: ./data/tables
+  max_file_size_mb: 50
+  allowed_extensions: [".csv", ".xlsx"]
+
+agent:
+  max_iterations: 10
+  max_tool_retries: 2
+
+prompts:
+  dir: ./configs/prompts
+  system: table_agent_system

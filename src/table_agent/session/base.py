@@ -24,6 +24,12 @@ class Session:
 class SessionStore(ABC):
     """会话存储后端契约。所有方法均为异步。"""
 
+    async def startup(self) -> None:
+        """建立连接/创建表结构。默认无操作。"""
+
+    async def aclose(self) -> None:
+        """释放连接。默认无操作。"""
+
     @abstractmethod
     async def create_session(self, *, title: str | None = None) -> Session:
         ...

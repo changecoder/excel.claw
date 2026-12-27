@@ -30,7 +30,7 @@ excel-claw/
 │   └── prompts/
 │       ├── planner.yaml            # 规划 Prompt
 ├── src/
-│   └── excel_agent/
+│   └── table_agent/
 │       ├── main.py                 # 应用入口（FastAPI）
 │       │
 │       ├── api/                    # 对外接口层
@@ -46,7 +46,7 @@ excel-claw/
 │       │
 │       ├── agents/                 # ★ Agent 编排层
 │       │   ├── base.py             # BaseAgent 抽象
-│       │   ├── excel_agent.py      # 主 Agent：循环/决策
+│       │   ├── table_agent.py      # 主 Agent：循环/决策
 │       │   ├── planner.py          # 任务分解（可选）
 │       │   └── state.py            # Agent 运行状态机
 │       │

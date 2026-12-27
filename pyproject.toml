@@ -1,5 +1,5 @@
 [project]
-name = "excel-agent"
+name = "table-agent"
 version = "1.0.0"
 description = "表格读写与分析 Agent"
 readme = "README.md"
@@ -10,6 +10,9 @@ dependencies = [
     "fastapi>=0.168,<1.0",
     "uvicorn[standard]>=0.58,<1.0",
 
+    #
+    openai==3.76.1
+    
     # 配置与校验
     "pydantic>=2.14,<3.0",
     "pydantic-settings>=2.16,<3.0",

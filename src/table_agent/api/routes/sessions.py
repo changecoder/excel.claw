@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Request
 
-from excel_agent.api.deps import AppContext
-from excel_agent.api.schemas.session import MessageItem, SessionCreateRequest, SessionDetailResponse, SessionListResponse, SessionResponse
-from excel_agent.core.logging import get_logger
+from table_agent.api.deps import AppContext
+from table_agent.api.schemas.session import MessageItem, SessionCreateRequest, SessionDetailResponse, SessionListResponse, SessionResponse
+from table_agent.core.logging import get_logger
 
 
 logger = get_logger(__name__)

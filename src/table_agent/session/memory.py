@@ -1,8 +1,8 @@
 from typing import OrderedDict
 import uuid
 
-from excel_agent.core.exceptions import SessionNotFoundError
-from excel_agent.session.base import Session, SessionStore, Message
+from table_agent.core.exceptions import SessionNotFoundError
+from table_agent.session.base import Session, SessionStore, Message
 
 
 class MemoryStore(SessionStore):

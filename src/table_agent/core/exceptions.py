@@ -1,4 +1,4 @@
-class ExcelAgentError(Exception):
+class TableAgentError(Exception):
     code: str = "internal_error"
     http_status: int = 500
 
@@ -11,12 +11,23 @@ class ExcelAgentError(Exception):
             self.http_status = http_status
         self.details = details or []
 
-class ConfigError(ExcelAgentError):
+class ConfigError(TableAgentError):
     """配置缺失、格式错误或校验失败。启动阶段抛出，映射为 500。"""
     code = "config_error"
     http_status = 500
 
-class SessionNotFoundError(ExcelAgentError):
+class SessionNotFoundError(TableAgentError):
     """会话不存在。"""
     code = "session_not_found"
     http_status = 404
+
+    def __init__(self, session_id: str) -> None:
+        super().__init__(f"session not found: {session_id}")
+
+class TableLoadError(TableAgentError):
+    code = "table_load_error"
+    http_status = 400
+
+class ToolExecutionError(TableAgentError):
+    code = "tool_execution_error"
+    http_status = 500
