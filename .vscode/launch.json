@@ -8,6 +8,8 @@
       "module": "uvicorn",
       "args": [
         "table_agent.main:app",
+        "--app-dir",
+        "${workspaceFolder}/src",
         "--reload",
         "--host",
         "127.0.0.1",

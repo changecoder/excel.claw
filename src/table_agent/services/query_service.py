@@ -1,4 +1,4 @@
-"""DuckDB 只读查询：把 DataFrame 注册为表，执行 SELECT，返回结果。"""
+"""通过 DuckDB 查询已持久化的 Parquet 表格。"""
 import re
 from dataclasses import dataclass
 
@@ -55,15 +55,29 @@ class QueryService:
         self._tables = table_service
         self._max_rows = max_rows
 
-    async def run_sql(self, table_id: str, sql: str) -> QueryResult:
-        """在指定表格上执行只读 SQL。表名即 table_id。"""
-        df = await self._tables.get_dataframe(table_id)   # 不存在时抛 TableNotFoundError
+    async def run_sql(
+        self,
+        table_id: str,
+        sql: str,
+        sheet_name: str | None = None,
+        *,
+        session_id: str | None = None,
+    ) -> QueryResult:
+        """在指定表格工作表上执行只读 SQL。表名即 table_id。"""
+        df = await self._tables.get_dataframe(
+            table_id, sheet_name=sheet_name, session_id=session_id
+        )
         _validate_sql(sql)
 
-        # DuckDB 操作是同步阻塞的；用独立内存连接，避免跨请求状态污染
-        con = duckdb.connect(":memory:")
+        # 仅把当前表加载进内存查询，避免用户 SQL 访问其他本地文件。
+        con = duckdb.connect(
+            ":memory:", config={"enable_external_access": "false"}
+        )
         try:
-            con.register(table_id, df)
+            con.register("incoming_data", df)
+            con.execute(
+                f'CREATE TABLE "{table_id}" AS SELECT * FROM incoming_data'
+            )
             result_df = con.execute(sql).df()
         except duckdb.Error as exc:
             # 把 DuckDB 错误原文交给 LLM，便于它修正 SQL
@@ -81,3 +95,20 @@ class QueryService:
         return QueryResult(
             df=result_df, row_count=len(result_df), truncated=truncated
         )
+
+    async def run_update(
+        self,
+        table_id: str,
+        sql: str,
+        sheet_name: str | None = None,
+        *,
+        session_id: str | None = None,
+    ) -> tuple[int, int]:
+        """执行可持久化的 DuckDB DML，返回工作簿版本和行数。"""
+        version, schema = await self._tables.update_sql(
+            table_id,
+            sql,
+            sheet_name=sheet_name,
+            session_id=session_id,
+        )
+        return version, schema.row_count

@@ -22,6 +22,7 @@ class AppContext:
     session_manager: SessionManager
     llm: LLMClient
     table_service: TableService
+    query_service: QueryService
     # 保存清理回调，关闭时逆序执行；不参与外部访问
     _exit_stack: AsyncExitStack = field(repr=False, default_factory=AsyncExitStack)
 
@@ -50,7 +51,10 @@ async def init_context() -> AppContext:
         stack.push_async_callback(session_manager.aclose)
 
         # 4. 表格服务（本地文件 / 对象存储）
-        table_service = TableService(config.tables)
+        table_service = TableService(
+            config.tables,
+            s3_config=config.s3,
+        )
         await table_service.startup()
         stack.push_async_callback(table_service.aclose)
 
@@ -81,6 +85,7 @@ async def init_context() -> AppContext:
             llm=llm,
             session_manager=session_manager,
             table_service=table_service,
+            query_service=query_service,
             table_agent=agent,
             _exit_stack=stack,
         )

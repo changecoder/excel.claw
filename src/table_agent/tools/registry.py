@@ -3,7 +3,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from table_agent.core.config import AppConfig
-from table_agent.core.exceptions import ToolExecutionError
+from table_agent.core.exceptions import TableAgentError, ToolExecutionError
 from table_agent.core.logging import get_logger
 from table_agent.tools.base import Tool
 
@@ -33,9 +33,17 @@ class ToolRegistry:
         """注册内置工具。依赖通过参数注入，registry 不自己构造服务。"""
         from table_agent.tools.schema_tool import SchemaTool
         from table_agent.tools.sql_tool import SQLTool
+        from table_agent.tools.sql_update_tool import SQLUpdateTool
+        from table_agent.tools.workbook_tool import (
+            WorkbookExportTool,
+            WorkbookSheetTool,
+        )
 
         self.register(SchemaTool(table_service))
         self.register(SQLTool(query_service))
+        self.register(SQLUpdateTool(query_service))
+        self.register(WorkbookSheetTool(table_service))
+        self.register(WorkbookExportTool(table_service))
         logger.info("register_defaults: %d tools available", len(self._tools))
 
     # ------------------------------------------------------------------
@@ -52,7 +60,13 @@ class ToolRegistry:
     # ------------------------------------------------------------------
     # 执行
     # ------------------------------------------------------------------
-    async def execute(self, name: str, args: dict[str, Any]) -> Any:
+    async def execute(
+        self,
+        name: str,
+        args: dict[str, Any],
+        *,
+        session_id: str | None = None,
+    ) -> Any:
         """按名执行工具。参数先经 ArgsModel 校验（若定义）。"""
         tool = self._tools.get(name)
         if tool is None:
@@ -76,8 +90,12 @@ class ToolRegistry:
                 ) from exc
 
         try:
-            return await tool.execute(**validated)
-        except ToolExecutionError:
+            if session_id is None:
+                return await tool.execute(**validated)
+            return await tool.execute(
+                **validated, session_id=session_id
+            )
+        except TableAgentError:
             raise
         except Exception as exc:
             logger.warning("tool %s raised: %s", name, exc, exc_info=True)

@@ -4,6 +4,7 @@ from table_agent.core.exceptions import ConfigError
 from table_agent.core.logging import get_logger
 from table_agent.session.base import Message, Session, SessionStore
 from table_agent.session.memory import MemoryStore
+from table_agent.session.sqlite import SQLiteStore
 
 
 logger = get_logger(__name__)
@@ -22,6 +23,8 @@ class SessionManager:
         backend = config.backend
         if backend == "memory":
             return cls(MemoryStore())
+        if backend == "sqlite":
+            return cls(SQLiteStore(config.sqlite_path))
         
         raise ConfigError(f"unsupported session backend: {backend}",
                           code="config_invalid_session_backend")

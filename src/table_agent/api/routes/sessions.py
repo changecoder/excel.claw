@@ -34,32 +34,35 @@ async def list_sessions(
     ctx = _ctx(request)
     sessions = await ctx.session_manager.list_sessions(offset=offset, limit=limit)
     total = await ctx.session_manager.count_sessions()
-    return SessionListResponse(
-        sessions=[
+    session_responses = []
+    for session in sessions:
+        table_ids = await ctx.table_service.list_tables(
+            session_id=session.id
+        )
+        session_responses.append(
             SessionResponse(
-                id=s.id,
-                title=s.title,
-                created_at=s.created_at,
-                updated_at=s.updated_at,
-                table_ids=list(s.table_ids),
+                id=session.id,
+                title=session.title,
+                created_at=session.created_at,
+                updated_at=session.updated_at,
+                table_ids=table_ids,
             )
-            for s in sessions
-        ],
-        total=total,
-    )
+        )
+    return SessionListResponse(sessions=session_responses, total=total)
 
 @router.get("/{session_id}", response_model=SessionDetailResponse, summary="会话详情")
 async def get_session(request: Request, session_id: str) -> SessionDetailResponse:
     ctx = _ctx(request)
     session = await ctx.session_manager.get_session(session_id)
     messages = await ctx.session_manager.get_messages(session_id)
+    table_ids = await ctx.table_service.list_tables(session_id=session_id)
 
     return SessionDetailResponse(
         id=session.id,
         title=session.title,
         created_at=session.created_at,
         updated_at=session.updated_at,
-        table_ids=list(session.table_ids),
+        table_ids=table_ids,
         messages=[
             MessageItem(
                 role=m.role,
@@ -74,4 +77,6 @@ async def get_session(request: Request, session_id: str) -> SessionDetailRespons
 @router.delete("/{session_id}", status_code=204, summary="删除会话")
 async def delete_session(request: Request, session_id: str) -> None:
     ctx = _ctx(request)
+    await ctx.session_manager.ensure_exists(session_id)
+    await ctx.table_service.release_session(session_id)
     await ctx.session_manager.delete_session(session_id)

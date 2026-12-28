@@ -12,6 +12,9 @@ class SchemaArgs(BaseModel):
     table_id: str | None = Field(
         default=None, description="表格 ID；留空则列出当前所有可用表格"
     )
+    sheet_name: str | None = Field(
+        default=None, description="工作表名称；省略时返回第一个工作表"
+    )
     sample_rows: int = Field(default=5, ge=0, le=50, description="样本行数")
 
 
@@ -29,6 +32,10 @@ class SchemaTool(Tool):
                 "type": "string",
                 "description": "表格 ID；省略则列出所有表格",
             },
+            "sheet_name": {
+                "type": "string",
+                "description": "工作表名称；省略时返回第一个工作表",
+            },
             "sample_rows": {
                 "type": "integer",
                 "description": "返回的样本值数量，默认 5",
@@ -43,24 +50,37 @@ class SchemaTool(Tool):
         self._tables = table_service
 
     async def execute(
-        self, table_id: str | None = None, sample_rows: int = 5
+        self,
+        table_id: str | None = None,
+        sample_rows: int = 5,
+        sheet_name: str | None = None,
+        session_id: str | None = None,
     ) -> dict[str, Any]:
         # 列出模式
         if table_id is None:
-            ids = await self._tables.list_tables()
+            ids = await self._tables.list_tables(session_id=session_id)
             summaries = []
             for tid in ids:
-                schema = await self._tables.get_schema(tid)
+                schema = await self._tables.get_schema(
+                    tid, session_id=session_id
+                )
                 summaries.append(
                     {"table_id": tid, "row_count": schema.row_count,
+                     "sheets": await self._tables.get_sheets(
+                         tid, session_id=session_id
+                     ),
                      "columns": [c.name for c in schema.columns]}
                 )
             return {"tables": summaries, "count": len(summaries)}
 
         # 查结构模式
-        schema = await self._tables.get_schema(table_id)
+        schema = await self._tables.get_schema(
+            table_id, sheet_name, session_id=session_id
+        )
         # 按请求的 sample_rows 重取样本（schema 里存的是默认样本数）
-        df = await self._tables.get_dataframe(table_id)
+        df = await self._tables.get_dataframe(
+            table_id, sheet_name, session_id=session_id
+        )
         columns = []
         for col in schema.columns:
             s = df[col.name].dropna()
@@ -74,6 +94,14 @@ class SchemaTool(Tool):
             )
         return {
             "table_id": table_id,
+            "sheet_name": sheet_name or (
+                await self._tables.get_sheets(
+                    table_id, session_id=session_id
+                )
+            )[0],
             "row_count": schema.row_count,
+            "sheets": await self._tables.get_sheets(
+                table_id, session_id=session_id
+            ),
             "columns": columns,
         }

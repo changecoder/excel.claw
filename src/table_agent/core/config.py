@@ -20,7 +20,7 @@ class AgentConfig(BaseModel):
     max_tool_retries: int
 
 class SessionConfig(BaseModel):
-    backend: Literal["memory", "redis", "sqlite"] = "memory"
+    backend: Literal["memory", "redis", "sqlite"] = "sqlite"
     redis_url: str | None = None
     sqlite_path: Path = Path("./data/sessions.db")
     ttl_seconds: int = Field(default=3600, gt=0)
@@ -33,6 +33,14 @@ class TablesConfig(BaseModel):
 class PromptsConfig(BaseModel):
     dir: Path = Path("./configs/prompts")
     system: str = "table_agent_system"
+
+class S3Config(BaseModel):
+    bucket_name: str
+    region: str = "us-east-1"
+    endpoint_url: str | None = None
+    user_agent: str | None = None
+    access_key: Optional[SecretStr] = None
+    secret_key: Optional[SecretStr] = None
 
 class AppConfig(BaseSettings):
     """只配置 yaml_file 不会自动读取 YAML，必须在 settings_customise_sources() 中显式加入 YamlConfigSettingsSource(settings_cls)"""
@@ -49,6 +57,7 @@ class AppConfig(BaseSettings):
     llm: LLMConfig = Field(default_factory=LLMConfig)
     session: SessionConfig = Field(default_factory=SessionConfig)
     tables: TablesConfig = Field(default_factory=TablesConfig)
+    s3: S3Config | None = None
     agent: AgentConfig = Field(default_factory=AgentConfig)
     prompts: PromptsConfig = Field(default_factory=PromptsConfig)
 

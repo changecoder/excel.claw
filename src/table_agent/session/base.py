@@ -3,6 +3,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from table_agent.core.exceptions import SessionNotFoundError
+
+
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -62,7 +65,7 @@ class SessionStore(ABC):
         try:
             await self.get_session(session_id)
             return True
-        except Exception:
+        except SessionNotFoundError:
             return False
 
     async def ensure_exists(self, session_id: str) -> None:

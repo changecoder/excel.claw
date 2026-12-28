@@ -122,7 +122,7 @@ class TableAgent:
                     messages.append(self._assistant_tool_call_message(response))
 
                     async for event in self._execute_tool_calls(
-                        response.tool_calls, messages, emitter
+                        response.tool_calls, messages, emitter, session_id
                     ):
                         yield event
 
@@ -163,6 +163,7 @@ class TableAgent:
         tool_calls: list[ToolCall],
         messages: list[dict[str, Any]],
         emitter: EventEmitter,
+        session_id: str,
     ) -> AsyncIterator[Event]:
         """执行一批工具调用，逐个发射事件并回写 tool 消息到 messages。"""
         for tc in tool_calls:
@@ -175,7 +176,9 @@ class TableAgent:
             error_msg: str | None = None
             result: Any = None
             try:
-                result = await self._tools.execute(tc.name, tc.arguments)
+                result = await self._tools.execute(
+                    tc.name, tc.arguments, session_id=session_id
+                )
             except TableAgentError as exc:
                 ok = False
                 error_msg = f"{exc.code}: {exc}"

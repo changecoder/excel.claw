@@ -23,6 +23,7 @@ dependencies = [
     "openpyxl>=3.1.5,<4.0",       # .xlsx 读写；.xls 需另装 xlrd
     "duckdb>=2.0,<3.0",
     "python-multipart>=0.0.20",
+    "boto3>=1.35,<2.0",
 
     # HTTP 客户端（LLM 调用 / 外部探测）
     "httpx>=0.28",

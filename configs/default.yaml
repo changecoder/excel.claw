@@ -10,7 +10,7 @@ llm:
   max_retries: 2
 
 session:
-  backend: memory
+  backend: sqlite
   redis_url: null
   sqlite_path: ./data/sessions.db
   ttl_seconds: 3600
@@ -27,3 +27,9 @@ agent:
 prompts:
   dir: ./configs/prompts
   system: table_agent_system
+
+s3:
+  bucket_name: tables
+  region: "us-east-1"
+  endpoint_url: s3.cstcloud.cn
+  user_agent: rclone/v1.65.0

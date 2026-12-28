@@ -9,9 +9,20 @@ from table_agent.core.exceptions import TableLoadError
 
 
 def parse_excel(path: Path) -> pd.DataFrame:
+    sheets = parse_excel_sheets(path)
+    return next(iter(sheets.values()))
+
+
+def parse_excel_sheets(path: Path) -> dict[str, pd.DataFrame]:
     try:
-        # 只读第一个 sheet；多 sheet 支持是后续扩展点
-        return pd.read_excel(path, engine="openpyxl", sheet_name=0)
+        sheets = pd.read_excel(path, engine="openpyxl", sheet_name=None)
+        if not sheets:
+            raise TableLoadError(
+                f"Excel 无可用工作表: {path}", code="excel_empty"
+            )
+        return sheets
+    except TableLoadError:
+        raise
     except ValueError as exc:
         raise TableLoadError(
             f"Excel 无可用工作表: {path}: {exc}", code="excel_empty"
